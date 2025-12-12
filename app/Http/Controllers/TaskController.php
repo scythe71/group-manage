@@ -5,14 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Task;
 use App\Services\TaskService;
+use App\Http\Requests\TaskStoreRequest;
+use App\Http\Requests\TaskUpdateRequest;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // Add this line to use AuthorizesRequests trait
 
 class TaskController extends Controller
 {
-    /**
-     * use AuthorizesRequests trait to enable authorization methods
-     */
     use AuthorizesRequests;
 
     /**
@@ -29,22 +28,20 @@ class TaskController extends Controller
     /**
      * Show the form for creating a new task.
      */
-    public function create()
+    public function create(Task $task)
     {
+        // Authorize the creation of the task
+        $this->authorize('create', $task); // Will call TaskPolicy@create
+
         return view('tasks.create');
     }
 
     /**
      * Store a newly created task in storage.
      */
-    public function store(Request $request, TaskService $service)
+    public function store(TaskStoreRequest $request, TaskService $service)
     {
-        $validated = $request->validate([
-            'group_id' => 'required|exists:groups,id',
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'deadline'=> 'required|date'
-        ]);
+        $validated = $request->validated();
 
         // Create a temporary Task instance to check authorization
         $task = new Task([
@@ -55,17 +52,39 @@ class TaskController extends Controller
         $this->authorize('create', $task);
 
         // Check if the user is a leader or member to create task accordingly
-        $user = auth()->user();
+        $user = $request->user();
 
         if ($user->isLeaderOf($validated['group_id'])) {
             // By pass the waiting approval for leaders
-            $task = $service->createTaskByLeader($user, $validated);
+            $service->createTaskByLeader($user, $validated);
             return back()->with('success','Task created by leader');
         }
 
         // For members, create task with waiting approval status
-        $task = $service->createTaskByMember($user, $validated);
+        $service->createTaskByMember($user, $validated);
         return back()->with('success','Task created by member, waiting for approval');
+    }
+
+    public function approve(Task $task, TaskService $service)
+    {
+        // Authorize the approval of the task
+        $this->authorize('approve', $task); // Will call TaskPolicy@approve
+
+        // Approve the task using the service
+        $service->approveTask($task, auth()->user());
+
+        return redirect()->back()->with('success','Task Approved');
+    }
+
+    public function reject(Task $task, TaskService $service)
+    {
+        // Authorize the rejection of the task
+        $this->authorize('approve', $task); // Will call TaskPolicy@approve
+
+        // Reject the task using the service
+        $service->rejectTask($task, auth()->user());
+
+        return redirect()->back()->with('success','Task Rejected');
     }
 
     /**
@@ -77,13 +96,34 @@ class TaskController extends Controller
         $this->authorize('assign', $task); // Will call TaskPolicy@assign
 
         // Validate the request
-        $memberId = $request->input('assigned_to');
+        $validated = $request->validate([
+            'assigned_to' => 'required|exists:users,id'
+        ]);
+        $memberId = $validated['assigned_to'];
         $member = User::findOrFail($memberId);
 
         // Assign the task using the service
         $service->assignTask($task, $member);
 
         return redirect()->back()->with('success','Task Assigned');
+    }
+
+    public function reAssign(Request $request, Task $task, TaskService $service)
+    {
+        // Authorize the assignment of the task
+        $this->authorize('reAssign', $task); // Will call TaskPolicy@assign
+
+        // Validate the request
+        $validated = $request->validate([
+            'assigned_to' => 'required|exists:users,id'
+        ]);
+        $memberId = $validated['assigned_to'];
+        $member = User::findOrFail($memberId);
+
+        // Assign the task using the service
+        $service->assignTask($task, $member);
+
+        return redirect()->back()->with('success','Task Re-Assigned');
     }
 
     /**
@@ -101,24 +141,23 @@ class TaskController extends Controller
      * Update the specified task in storage.
      */
 
-    public function update(Request $request, Task $task, TaskService $service)
+    public function update(TaskUpdateRequest $request, Task $task, TaskService $service)
     {
         // Authorize the update of the task
         $this->authorize('update', $task); // Will call TaskPolicy@update
 
         // Validate the request
-        $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|nullable|string',
-            'deadline'=> 'sometimes|required|date'
-        ]);
+        $validated = $request->validated();
 
         // Update the task using the service
-        $service->update($task, $validated);
+        $service->update($task, $validated, auth()->user());
 
         return redirect()->back()->with('success','Task Updated');
     }
 
+    /**
+     * Update the progress of the specified task.
+     */
     public function updateProgress(Request $request, Task $task, TaskService $service)
     {
         // Authorize the update of the task
@@ -130,14 +169,41 @@ class TaskController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function verify(Task $task, TaskService $service)
+    /**
+     * Verify the specified task.
+     */
+    public function verifyDone(Task $task, TaskService $service)
     {
         // Authorize the verification of the task
-        $this->authorize('verify', $task); // Will call TaskPolicy@verify
+        $this->authorize('approve', $task); // Will call TaskPolicy@verify
 
         // Verify the task using the service
         $service->verifyTask($task, auth()->user());
 
         return redirect()->back()->with('success','Task Verified');
+    }
+
+    public function rejectDone(Task $task, TaskService $service)
+    {
+        // Authorize the rejection of the task
+        $this->authorize('approve', $task); // Will call TaskPolicy@approve
+
+        // Reject the task using the service
+        $service->rejectTaskDone($task, auth()->user());
+
+        return redirect()->back()->with('success','Task Rejected');
+    }
+
+    /**
+     * Remove the specified task from storage.
+     */
+    public function destroy(Task $task, TaskService $service)
+    {
+        // Authorize the deletion of the task
+        $this->authorize('delete', $task); // Will call TaskPolicy@delete
+
+        $service->deleteTask($task, auth()->user());
+
+        return redirect()->back()->with('success','Task Deleted');
     }
 }

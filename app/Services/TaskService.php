@@ -15,7 +15,7 @@ class TaskService
 
         $task = Task::create($data);
 
-        // TODO: kirim notifikasi ke leader untuk approval
+        // TODO: kirim notifikasi ke leader untuk approval task
 
         //ActivityLogService::log('created', $task, $member);
         return $task;
@@ -41,6 +41,15 @@ class TaskService
         return $task;
     }
 
+    public function rejectTask(Task $task, User $leader)
+    {
+        $task->status = 'rejected';
+        $task->save();
+
+        //ActivityLogService::log('rejected', $task, $leader);
+        return $task;
+    }
+
     public function assignTask(Task $task, User $member)
     {
         $task->assigned_to = $member->id;
@@ -51,11 +60,20 @@ class TaskService
         return $task;
     }
 
-    public function update(Task $task, array $data)
+    public function reAssignTask(Task $task, User $newAssignee)
+    {
+        $task->assigned_to = $newAssignee->id;
+        $task->save();
+
+        //ActivityLogService::log('reassigned', $task, $member);
+        return $task;
+    }
+
+    public function update(Task $task, array $data, User $user)
     {
         $task->update($data);
 
-        //ActivityLogService::log('updated', $task, auth()->user());
+        //ActivityLogService::log('updated', $task, $user);
         return $task;
     }
 
@@ -71,6 +89,7 @@ class TaskService
 
         //$assignee = $task->assignee;
         //ActivityLogService::log('progress_updated', $task, $assignee);
+
         return $task;
     }
 
@@ -79,8 +98,27 @@ class TaskService
         $task->status = 'done_verified';
         $task->save();
 
+        // TODO: kirim notifikasi ke leader untuk approval done_pending
+
         //ActivityLogService::log('verified', $task, $leader);
         return $task;
+    }
+
+    public function rejectTaskDone(Task $task, User $leader)
+    {
+        $task->status = 'in_progress';
+        $task->save();
+
+        //ActivityLogService::log('rejected', $task, $leader);
+        return $task;
+    }
+
+    public function deleteTask(Task $task, User $user)
+    {
+        $task->delete();
+
+        //ActivityLogService::log('deleted', $task, $user);
+        return true;
     }
     
 }

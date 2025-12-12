@@ -4,9 +4,7 @@ namespace App\Policies;
 
 use App\Models\Task;
 use App\Models\User;
-use App\Models\Group;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Auth\Access\Response;
 
 class TaskPolicy
 {
@@ -46,6 +44,12 @@ class TaskPolicy
         return $user->isLeaderOf($task->group_id);
     }
 
+    public function reAssign(User $user, Task $task): bool
+    {
+        return $user->isLeaderOf($task->group_id)
+            && $task->status === 'in_progress';
+    }
+
     /**
      * Summary of task title/description update
      * Hanya ketua atau yang membuat tugas yang bisa update
@@ -77,7 +81,7 @@ class TaskPolicy
      * Summary of verify task done
      * Hanya ketua yang bisa verifikasi tugas selesai
      */
-    public function verify(User $user, Task $task): bool
+    public function approve(User $user, Task $task): bool
     {
         return $user->isLeaderOf($task->group_id);
     }

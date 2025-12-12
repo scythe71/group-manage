@@ -23,7 +23,8 @@ return new class extends Migration
                                                      'todo', 
                                                      'in_progress', 
                                                      'done_pending', 
-                                                     'done_verified'])->default('waiting_approval');
+                                                     'done_verified',
+                                                     'rejected'])->default('waiting_approval');
             $table->unsignedTinyInteger('progress_percent')->default(0);
             $table->timestamps();
         });
