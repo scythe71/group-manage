@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('group_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('role', ['member', 'leader', 'admin'])->default('member');
+            $table->string('role')->default('member');
             $table->timestamps();
         });
     }

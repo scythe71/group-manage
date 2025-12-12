@@ -93,7 +93,6 @@ Atribut:
     - user_id
     - role → (leader / member)
     - timestamps
-    - Kenapa perlu role?
 
 4. **Tasks**  
 Inti dari sistem.  
@@ -163,11 +162,13 @@ erDiagram
     USERS ||--o{ GROUP_USER : ""
     GROUP_USER }o--|| GROUPS : ""
     GROUPS ||--o{ TASKS : ""
+    USERS ||--o{ TASK_COMMENTS : ""
     TASKS ||--o{ TASK_COMMENTS : ""
+    USERS ||--o{ FILES : ""
     TASKS ||--o{ FILES : ""
-    USERS ||--o{ ACTIVITY_LOGS : ""
-    GROUPS ||--o{ ACTIVITY_LOGS : ""
     TASKS ||--o{ ACTIVITY_LOGS : ""
+    GROUPS ||--o{ ACTIVITY_LOGS : ""
+    USERS ||--o{ ACTIVITY_LOGS : ""
 ```
 
 ## Lingkup Proyek

@@ -19,6 +19,12 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->timestamp('deadline')->nullable();
+            $table->enum('status', ['waiting_approval', 
+                                                     'todo', 
+                                                     'in_progress', 
+                                                     'done_pending', 
+                                                     'done_verified'])->default('waiting_approval');
+            $table->unsignedTinyInteger('progress_percent')->default(0);
             $table->timestamps();
         });
     }
