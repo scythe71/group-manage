@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $user_id
  * @property string $comment
  */
-class Comment extends Model
+class TaskComment extends Model
 {
     protected $fillable = [
         'task_id',

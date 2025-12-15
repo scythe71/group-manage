@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $file_path
  * @property int $uploaded_by
  * @property string $original_name
+ * @property string $mime_type
+ * @property int $size
  */
 class File extends Model
 {
@@ -18,6 +20,9 @@ class File extends Model
         'file_path',
         'uploaded_by',
         'original_name',
+        'mime_type',
+        'size',
+
     ];
 
     /**

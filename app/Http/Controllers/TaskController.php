@@ -14,6 +14,11 @@ class TaskController extends Controller
 {
     use AuthorizesRequests;
 
+    public function index()
+    {
+        //
+    }
+    
     /**
      * Display the specified task.
      */
@@ -70,10 +75,14 @@ class TaskController extends Controller
         // Authorize the approval of the task
         $this->authorize('approve', $task); // Will call TaskPolicy@approve
 
-        // Approve the task using the service
-        $service->approveTask($task, auth()->user());
+        try {
+            // Approve the task using the service
+            $service->approveTask($task, auth()->user());
 
-        return redirect()->back()->with('success','Task Approved');
+            return redirect()->back()->with('success','Task Approved');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     public function reject(Task $task, TaskService $service)
@@ -81,10 +90,14 @@ class TaskController extends Controller
         // Authorize the rejection of the task
         $this->authorize('approve', $task); // Will call TaskPolicy@approve
 
-        // Reject the task using the service
-        $service->rejectTask($task, auth()->user());
+        try {
+            // Reject the task using the service
+            $service->rejectTask($task, auth()->user());
 
-        return redirect()->back()->with('success','Task Rejected');
+            return redirect()->back()->with('success','Task Rejected');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -101,29 +114,20 @@ class TaskController extends Controller
         ]);
         $memberId = $validated['assigned_to'];
         $member = User::findOrFail($memberId);
+        
+        try {
+            if ($task->assigned_to !== null) {
+                $service->reAssignTask($task, $member);
 
-        // Assign the task using the service
-        $service->assignTask($task, $member);
+                return redirect()->back()->with('success','Task Re-Assigned');
+            }
+            // Assign the task using the service
+            $service->assignTask($task, $member);
 
-        return redirect()->back()->with('success','Task Assigned');
-    }
-
-    public function reAssign(Request $request, Task $task, TaskService $service)
-    {
-        // Authorize the assignment of the task
-        $this->authorize('reAssign', $task); // Will call TaskPolicy@assign
-
-        // Validate the request
-        $validated = $request->validate([
-            'assigned_to' => 'required|exists:users,id'
-        ]);
-        $memberId = $validated['assigned_to'];
-        $member = User::findOrFail($memberId);
-
-        // Assign the task using the service
-        $service->assignTask($task, $member);
-
-        return redirect()->back()->with('success','Task Re-Assigned');
+            return redirect()->back()->with('success','Task Assigned');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -177,10 +181,14 @@ class TaskController extends Controller
         // Authorize the verification of the task
         $this->authorize('approve', $task); // Will call TaskPolicy@verify
 
-        // Verify the task using the service
-        $service->verifyTask($task, auth()->user());
+        try {
+            // Verify the task using the service
+            $service->verifyTask($task, auth()->user());
 
-        return redirect()->back()->with('success','Task Verified');
+            return redirect()->back()->with('success','Task Verified');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     public function rejectDone(Task $task, TaskService $service)
@@ -188,10 +196,14 @@ class TaskController extends Controller
         // Authorize the rejection of the task
         $this->authorize('approve', $task); // Will call TaskPolicy@approve
 
-        // Reject the task using the service
-        $service->rejectTaskDone($task, auth()->user());
+        try {
+            // Reject the task using the service
+            $service->rejectTaskDone($task, auth()->user());
 
-        return redirect()->back()->with('success','Task Rejected');
+            return redirect()->back()->with('success','Task Rejected');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**

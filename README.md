@@ -234,7 +234,7 @@ erDiagram
     - User login melalui form Breeze
     - Request ke `/login` → AuthController
     - Laravel Auth memeriksa email + password
-    - Jika valid → session dibuat
+    - Jika valid → session dibuat 
     - User diarahkan ke dashboard sesuai peran
 
 2. **Ketua Membuat Group**
@@ -311,7 +311,7 @@ Bagian yang berinteraksi langsung dengan pengguna:
 - Form login/register (dari Laravel Breeze)
 - Halaman dashboard
 - Halaman groups, tasks, komentar, laporan
-- Chart.js untuk visualisasi progress
+- Chart.js untuk visualisasi progress/kontribusi
 
 Fungsi layer ini:
 

@@ -66,11 +66,11 @@ class Task extends Model
     /**
      * Summary of comments made on the task
      * Relasi one-to-many antara Task dan Comment
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Comment, Task>
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<TaskComment, Task>
      */
     public function comments()
     {
-        return $this->hasMany(Comment::class);
+        return $this->hasMany(TaskComment::class);
     }
 
     /**

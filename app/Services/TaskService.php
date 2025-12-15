@@ -34,6 +34,10 @@ class TaskService
 
     public function approveTask(Task $task, User $leader)
     {
+        if ($task->status !== 'waiting_approval') {
+            throw new \Exception('Task is not pending approval.');
+        }
+
         $task->status = 'todo';
         $task->save();
 
@@ -43,6 +47,10 @@ class TaskService
 
     public function rejectTask(Task $task, User $leader)
     {
+        if ($task->status !== 'waiting_approval') {
+            throw new \Exception('Task is not pending approval.');
+        }
+
         $task->status = 'rejected';
         $task->save();
 
@@ -52,6 +60,10 @@ class TaskService
 
     public function assignTask(Task $task, User $member)
     {
+        if ($task->status !== 'todo') {
+            throw new \Exception('Task is not in todo status.');
+        }
+
         $task->assigned_to = $member->id;
         $task->status = 'in_progress';
         $task->save();
@@ -62,10 +74,14 @@ class TaskService
 
     public function reAssignTask(Task $task, User $newAssignee)
     {
+        if ($task->status !== 'in_progress') {
+            throw new \Exception('Only tasks in progress can be reassigned.');
+        }
+
         $task->assigned_to = $newAssignee->id;
         $task->save();
 
-        //ActivityLogService::log('reassigned', $task, $member);
+        //ActivityLogService::log('reassigned', $task, $newAssignee);
         return $task;
     }
 
@@ -81,7 +97,7 @@ class TaskService
     {
         $task->progress_percent = $progress;
 
-        if ($task->progress_percent == 100) {
+        if ($task->progress_percent == 100 && $task->status == 'in_progress') {
             $task->status = 'done_pending';
         }
 
@@ -95,6 +111,10 @@ class TaskService
 
     public function verifyTask(Task $task, User $leader)
     {
+        if ($task->status !== 'done_pending') {
+            throw new \Exception('Task is not pending verification.');
+        }
+
         $task->status = 'done_verified';
         $task->save();
 
@@ -106,6 +126,10 @@ class TaskService
 
     public function rejectTaskDone(Task $task, User $leader)
     {
+        if ($task->status !== 'done_pending') {
+            throw new \Exception('Task is not pending verification.');
+        }
+
         $task->status = 'in_progress';
         $task->save();
 

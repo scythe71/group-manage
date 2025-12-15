@@ -21,7 +21,7 @@ class GroupPolicy
      */
     public function view(User $user, Group $group): bool
     {
-        return $user->isMemberOf($group->getAttribute("id"));
+        return $user->isMemberOf($group);
     }
 
     /**
@@ -32,12 +32,17 @@ class GroupPolicy
         return true;
     }
 
+    public function changeLeader(User $user, Group $group): bool
+    {
+        return $user->isLeaderOf($group);
+    }
+
     /**
      * Determine whether the user can add or remove members from the group.
      */
     public function addMember(User $user, Group $group): bool
     {
-        return $user->isLeaderOf($group->getAttribute("id"));
+        return $user->isLeaderOf($group);
     }
 
     /**
@@ -45,7 +50,7 @@ class GroupPolicy
      */
     public function removeMember(User $user, Group $group): bool
     {
-        return $user->isLeaderOf($group->getAttribute("id"));
+        return $user->isLeaderOf($group);
     }
 
     /**
@@ -53,7 +58,7 @@ class GroupPolicy
      */
     public function update(User $user, Group $group): bool
     {
-        return $user->isLeaderOf($group->getAttribute("id"));
+        return $user->isLeaderOf($group);
     }
 
     /**
@@ -61,7 +66,7 @@ class GroupPolicy
      */
     public function delete(User $user, Group $group): bool
     {
-        return $user->isLeaderOf($group->getAttribute("id"));
+        return $user->isLeaderOf($group);
     }
 
     /**

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $name
  * @property string $email
  * @property string $password
+ * @property bool $role
  */
 class User extends Authenticatable
 {
@@ -76,11 +77,11 @@ class User extends Authenticatable
     /**
      * Summary of comments made by the user
      * Relasi one-to-many antara User dan Comment
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Comment, User>
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<TaskComment, User>
      */
     public function taskComments()
     {
-        return $this->hasMany(Comment::class);
+        return $this->hasMany(TaskComment::class);
     }
 
     /**
@@ -103,6 +104,12 @@ class User extends Authenticatable
         return $this->hasMany(ActivityLog::class);
     }
 
+    public function isAdmin(): bool
+    {
+        // Assuming there's an 'is_admin' boolean column in the users table
+        return $this->role === 'admin';
+    }
+
     /**
      * Check if the user is a leader of a specific group
      *
@@ -111,7 +118,7 @@ class User extends Authenticatable
      */
     public function isLeaderOf(Group|int $group): bool
     {
-        $groupId = $group instanceof Group ? $group->getAttribute('id') : $group; 
+        $groupId = $group instanceof Group ? $group->id : $group; 
         $pivot = $this->groups()->where('group_id', $groupId)->first();
         return $pivot && $pivot->getAttribute('pivot')?->getAttribute('role') === 'leader';
     }
@@ -124,7 +131,7 @@ class User extends Authenticatable
      */
     public function isMemberOf(Group|int $group): bool
     {
-        $groupId = $group instanceof Group ? $group->getAttribute('id') : $group; 
+        $groupId = $group instanceof Group ? $group->id : $group; 
         return $this->groups()->where('group_id', $groupId)->exists();
     }
 
