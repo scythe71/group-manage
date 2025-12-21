@@ -17,6 +17,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Task extends Model
 {
+    // public const STATUS_WAITING_APPROVAL = 'waiting_approval';
+    // public const STATUS_TODO = 'todo';
+    // public const STATUS_IN_PROGRESS = 'in_progress';
+    // public const STATUS_DONE_PENDING = 'done_pending';
+    // public const STATUS_DONE_VERIFIED = 'done_verified';
+    // public const STATUS_REJECTED = 'rejected';
     /**
      * The attributes that are mass assignable.
      *

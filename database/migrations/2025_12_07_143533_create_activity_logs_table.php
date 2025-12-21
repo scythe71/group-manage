@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('group_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('task_id')->nullable()->constrained()->nullOnDelete();
             $table->string('action');
+            $table->json('metadata')->nullable();
             $table->timestamps();
         });
     }

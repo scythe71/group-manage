@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TaskComment;
+use App\Models\Task;
 use Illuminate\Http\Request;
 use App\Services\TaskCommentService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -30,20 +31,16 @@ class TaskCommentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, TaskCommentService $service)
+    public function store(Request $request, Task $task, TaskCommentService $service)
     {
+        $this->authorize('create', [TaskComment::class, $task]);
+
         $validated = $request->validate([
             'task_id' => 'required|exists:tasks,id',
             'comment' => 'required|string|max:1000',
         ]);
-
-        $task = \App\Models\Task::findOrFail($validated['task_id']);
-
-        $this->authorize('create', [TaskComment::class, $task]);
         
-        $service->create(auth()->user(), $validated);
-
-        
+        $service->create(auth()->user(), $validated, $task);
 
         return redirect()->back()->with('success', 'Comment added successfully.');
     }

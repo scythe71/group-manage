@@ -7,6 +7,12 @@ use App\Models\Task;
 
 class TaskService
 {
+    protected ActivityLogService $logger;
+
+    public function __construct(ActivityLogService $logger)
+    {
+        $this->logger = $logger;
+    }
 
     public function createTaskByMember(User $member, array $data)
     {
@@ -17,7 +23,13 @@ class TaskService
 
         // TODO: kirim notifikasi ke leader untuk approval task
 
-        //ActivityLogService::log('created', $task, $member);
+        $this->logger->log(
+            'created',
+            $member,
+            $task->group_id,
+            $task->id,
+            ['entity_type' => 'task']
+        );
         return $task;
     }
 
@@ -28,7 +40,13 @@ class TaskService
 
         $task = Task::create($data);
 
-        //ActivityLogService::log('created', $task, $leader);
+        $this->logger->log(
+            'created',
+            $leader,
+            $task->group_id,
+            $task->id,
+            ['entity_type' => 'task']
+        );
         return $task;
     }
 
@@ -41,7 +59,16 @@ class TaskService
         $task->status = 'todo';
         $task->save();
 
-        //ActivityLogService::log('approved', $task, $leader);
+        $this->logger->log(
+            'approved',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'verify_type' => 'create'
+            ]
+        );
         return $task;
     }
 
@@ -54,25 +81,43 @@ class TaskService
         $task->status = 'rejected';
         $task->save();
 
-        //ActivityLogService::log('rejected', $task, $leader);
+        $this->logger->log(
+            'rejected',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'verify_type' => 'create'
+            ]
+        );
         return $task;
     }
 
-    public function assignTask(Task $task, User $member)
+    public function assignTask(Task $task, User $assignee, User $leader)
     {
         if ($task->status !== 'todo') {
             throw new \Exception('Task is not in todo status.');
         }
 
-        $task->assigned_to = $member->id;
+        $task->assigned_to = $assignee->id;
         $task->status = 'in_progress';
         $task->save();
 
-        //ActivityLogService::log('in_progress', $task, $member);
+        $this->logger->log(
+            'assigned',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'assignee_id' => $assignee->id
+            ]
+        );
         return $task;
     }
 
-    public function reAssignTask(Task $task, User $newAssignee)
+    public function reAssignTask(Task $task, User $newAssignee, User $leader)
     {
         if ($task->status !== 'in_progress') {
             throw new \Exception('Only tasks in progress can be reassigned.');
@@ -81,7 +126,16 @@ class TaskService
         $task->assigned_to = $newAssignee->id;
         $task->save();
 
-        //ActivityLogService::log('reassigned', $task, $newAssignee);
+        $this->logger->log(
+            'assigned',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'assignee_id' => $newAssignee->id
+            ]
+        );
         return $task;
     }
 
@@ -89,11 +143,19 @@ class TaskService
     {
         $task->update($data);
 
-        //ActivityLogService::log('updated', $task, $user);
+        $this->logger->log(
+            'updated',
+            $user,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task'
+            ]
+        );
         return $task;
     }
 
-    public function updateProgress(Task $task, $progress)
+    public function updateProgress(Task $task, $progress, User $user)
     {
         $task->progress_percent = $progress;
 
@@ -103,8 +165,15 @@ class TaskService
 
         $task->save();
 
-        //$assignee = $task->assignee;
-        //ActivityLogService::log('progress_updated', $task, $assignee);
+        $this->logger->log(
+            'updated',
+            $user,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task'
+            ]
+        );
 
         return $task;
     }
@@ -120,7 +189,17 @@ class TaskService
 
         // TODO: kirim notifikasi ke leader untuk approval done_pending
 
-        //ActivityLogService::log('verified', $task, $leader);
+        $this->logger->log(
+            'verified',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'verify_type' => 'submit'
+
+            ]
+        );
         return $task;
     }
 
@@ -133,7 +212,16 @@ class TaskService
         $task->status = 'in_progress';
         $task->save();
 
-        //ActivityLogService::log('rejected', $task, $leader);
+        $this->logger->log(
+            'rejected',
+            $leader,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task',
+                'verify_type' => 'submit'
+            ]
+        );
         return $task;
     }
 
@@ -141,7 +229,15 @@ class TaskService
     {
         $task->delete();
 
-        //ActivityLogService::log('deleted', $task, $user);
+        $this->logger->log(
+            'deleted',
+            $user,
+            $task->group_id,
+            $task->id,
+            [
+                'entity_type' => 'task'
+            ]
+        );
         return true;
     }
     

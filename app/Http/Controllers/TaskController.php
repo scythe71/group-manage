@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Task;
+use App\Models\Group;
 use App\Services\TaskService;
 use App\Http\Requests\TaskStoreRequest;
 use App\Http\Requests\TaskUpdateRequest;
@@ -14,17 +15,20 @@ class TaskController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index()
+    public function index(Group $group)
     {
-        //
+        $this->authorize('viewAny', $group);
+        $tasks = $group->tasks()->latest()->paginate(10);
+        return view('tasks.index', compact('tasks'));
     }
     
     /**
      * Display the specified task.
      */
-    public function show(Task $task)
+    public function show(Group $group,Task $task)
     {
         // Authorize the viewing of the task
+        abort_if($task->group_id !== $group->id, 403);
         $this->authorize('view', $task); // Will call TaskPolicy@view
 
         return view('tasks.show', compact('task'));
@@ -117,12 +121,12 @@ class TaskController extends Controller
         
         try {
             if ($task->assigned_to !== null) {
-                $service->reAssignTask($task, $member);
+                $service->reAssignTask($task, $member, $request->user());
 
                 return redirect()->back()->with('success','Task Re-Assigned');
             }
             // Assign the task using the service
-            $service->assignTask($task, $member);
+            $service->assignTask($task, $member, $request->user());
 
             return redirect()->back()->with('success','Task Assigned');
         } catch (\Exception $e) {
@@ -168,7 +172,7 @@ class TaskController extends Controller
         $this->authorize('updateProgress', $task); // Will call TaskPolicy@updateProgress
 
         // Update the task progress using the service
-        $service->updateProgress($task, $request->progress);
+        $service->updateProgress($task, $request->progress, auth()->user());
 
         return response()->json(['success' => true]);
     }

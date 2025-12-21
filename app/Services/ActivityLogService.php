@@ -10,19 +10,20 @@ use App\Models\ActivityLog;
 
 class ActivityLogService
 {
-    // public function log(string $action, $entity, User $performedBy)
-    // {
-    //     ActivityLog::create([
-    //         'user_id' => $performedBy->id,
-    //         'task_id' => ($entity instanceof Task) ? $entity->id : 
-    //                      ((!$entity instanceof Task) ? $entity->task_id : 
-    //                      null),
-    //         'group_id' => ($entity instanceof Group) ? $entity->id : 
-    //                       (($entity instanceof Task) ? $entity->group_id : 
-    //                       ((!$entity instanceof Task) ? $entity->task->group_id : 
-    //                       null)),
-    //         'action' => $action,
-    //         'timestamp' => now(),
-    //     ]);
-    // }
+    public function log(
+        string $action,
+        User $performedBy,
+        ?int $groupId = null,
+        ?int $taskId = null,
+        ?array $metadata = null
+    )
+    {
+        ActivityLog::create([
+            'id' => $performedBy->id,
+            'group_id' => $groupId,
+            'task_id' => $taskId,
+            'action' => $action,
+            'metadata' => $metadata
+        ]);
+    }
 }

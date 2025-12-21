@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\Storage;
 
 class FileService
 {
+    protected ActivityLogService $logger;
+
+    public function __construct(ActivityLogService $logger)
+    {
+        $this->logger = $logger;
+    }
+
     public function upload(User $user, Task $task, UploadedFile $file): File
     {
         $path = $file->store("tasks/{$task->id}");
@@ -22,12 +29,31 @@ class FileService
             'size' => $file->getSize(),
         ]);
 
+        $this->logger->log(
+            'created', 
+            $user, 
+            $task->group_id, 
+            $task->id,
+            [
+                'entity_type' => 'file'
+            ]
+        );
+
         return $file;
     }
 
-    public function delete($user, File $file): void
+    public function delete(User $user, File $file): void
     {
         Storage::delete($file->file_path);
         $file->delete();
+
+        $this->logger->log(
+            'deleted', 
+            $user, 
+            $file->task->group_id, 
+            $file->task_id, 
+            ['entity_type' => 'file']
+        );
+        
     }
 }

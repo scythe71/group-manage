@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $group_id
  * @property int $task_id
  * @property string $action
+ * @property array $metadata
  */
 class ActivityLog extends Model
 {

@@ -8,6 +8,13 @@ use App\Models\Group;
 
 class GroupService
 {
+    protected ActivityLogService $logger;
+
+    public function __construct(ActivityLogService $logger)
+    {
+        $this->logger = $logger;
+    }
+
     public function create(User $user, array $data)
     {
         $data["created_by"] = $user->id;
@@ -16,7 +23,15 @@ class GroupService
 
         $group->members()->attach($user->id, ['role' => 'leader']);
 
-        // ActivityLogService::log('created', $group, $user);
+        $this->logger->log(
+            'create group', 
+            $user,
+            $group->id,
+            null,
+            [
+                'entity_type' => 'group'
+            ]
+        );
 
         return $group;
     }
@@ -25,7 +40,15 @@ class GroupService
     {
         $group->update($data);
 
-        // ActivityLogService::log('updated', $group, $leader);
+        $this->logger->log(
+            'updated', 
+            $leader, 
+            $group->id,
+            null,
+            [
+                'entity_type' => 'group'
+            ]
+        );
 
         return $group;
     }
@@ -38,7 +61,12 @@ class GroupService
         // Update new leader
         $group->members()->updateExistingPivot($newLeader->id, ['role' => 'leader']);
 
-        // ActivityLogService::log('changed_leader', $group, $currentLeader, $newLeader);
+        $this->logger->log(
+            action: 'changed_leader', 
+            performedBy: $currentLeader, 
+            groupId: $group->id,
+            metadata:['new_leader_id' => $newLeader->id]
+        );
 
         return true;
     }
@@ -52,7 +80,14 @@ class GroupService
 
         $group->members()->attach($newMember->id, ['role' => 'member']);
 
-        // ActivityLogService::log('added_member', $group, $leader, $newMember);
+        $this->logger->log(
+            'adding a member',
+            $leader,
+            $group->id,
+            null,
+            ['new_member_id' => $newMember->id]
+        );
+
         return true;
     }
 
@@ -60,7 +95,14 @@ class GroupService
     // {
     //     $group->members()->detach($exMember->id);
 
-    //     // ActivityLogService::log('removed_member', $group, $leader, $exMember);
+    //     $this->logger->log(
+        //     'remove a member',
+        //     $leader,
+        //     $group->id,
+        //     null,
+        //     ['old_member_id' => $exMember->id]
+        // );
+        
     //     return true;
     // }
 
@@ -68,7 +110,15 @@ class GroupService
     {
         $group->delete();
 
-        // ActivityLogService::log('deleted', $group, $leader);
+        $this->logger->log(
+            'deleted',
+            $leader,
+            $group->id,
+            metadata: [
+                'entity_type' => 'group'
+            ]
+        );
+        
         return true;
     }
 }
