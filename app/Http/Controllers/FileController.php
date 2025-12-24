@@ -36,12 +36,11 @@ class FileController extends Controller
 
         return redirect()->back()->with('success', 'File deleted successfully.');
     }
-    
+
     public function download(File $file)
     {
         $this->authorize("view", $file);
 
         return Storage::download($file->file_path, $file->original_name);
     }
-    
 }

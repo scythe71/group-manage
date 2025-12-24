@@ -31,7 +31,9 @@ class TaskController extends Controller
         abort_if($task->group_id !== $group->id, 403);
         $this->authorize('view', $task); // Will call TaskPolicy@view
 
-        return view('tasks.show', compact('task'));
+        $comments = $task->comments()->latest()->paginate(10);
+
+        return view('tasks.show', compact('task', 'comments'));
     }
 
     /**

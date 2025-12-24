@@ -14,6 +14,12 @@ class GroupController extends Controller
 {
     use AuthorizesRequests;
     
+    public function index()
+    {
+        $groups = auth()->user()->groups()->latest()->paginate(10);
+        return view('group.index' , compact('groups'));
+    }
+
     public function show(Group $group)
     {
         $this->authorize("view", $group);
